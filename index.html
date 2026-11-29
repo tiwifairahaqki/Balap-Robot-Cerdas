@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Balap Robot Cerdas - Kuis Bergiliran</title>
+<title>ROKER - Robot Kuis Cerdas</title>
 
 <style>
 :root{
@@ -32,6 +32,21 @@ header{
 }
 header h1{margin:0 0 8px;font-size:clamp(22px,3vw,34px)}
 header p{margin:0;color:#dbeafe;font-size:14px}
+.usage-guide{
+  width:min(1000px,calc(100% - 28px));
+  margin:14px auto 0;
+  padding:12px 16px;
+  border:1px solid #93c5fd;
+  border-radius:12px;
+  background:#ffffff;
+  color:#1d4ed8;
+  text-align:left;
+  line-height:1.5;
+  font-size:12px;
+}
+.usage-guide strong{display:block;margin-bottom:5px;font-size:14px;color:#1d4ed8}
+.usage-guide p{margin:3px 0;color:#1e40af}
+.usage-guide small{display:block;margin-top:6px;color:#1d4ed8;font-size:11px}
 .toolbar{
   display:flex;
   justify-content:center;
@@ -47,6 +62,8 @@ header p{margin:0;color:#dbeafe;font-size:14px}
   padding:10px 14px;
   border:1px solid #cbd5e1;
   border-radius:9px;
+  background:#fff;
+  color:#172033;
 }
 .btn{
   border:0;
@@ -81,7 +98,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .setup h2,.history h2{margin:0 0 12px}
 .players{
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:10px;
 }
 .player-input{
@@ -98,6 +115,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   border:1px solid #cbd5e1;
   border-radius:9px;
   color:#172033;
+  background:#fff;
   font-size:14px;
 }
 .player-count{
@@ -108,13 +126,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
   margin-bottom:15px;
   font-size:13px;
   font-weight:bold;
-  color:#475569;
+  color:#000;
 }
 .player-count select{
   padding:11px;
   border:1px solid #cbd5e1;
   border-radius:9px;
-  background:white;
+  background:#fff;
+  color:#000;
 }
 .setup-actions{
   display:flex;
@@ -232,12 +251,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
   align-items:start;
 }
 .question-card{
+  scroll-margin-top:18px;
   background:white;
   border:2px solid #2563eb;
   border-radius:16px;
   padding:22px;
   min-height:330px;
 }
+.question-timer{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  margin:-4px 0 16px;
+  padding:10px;
+  border-radius:10px;
+  background:#eff6ff;
+  color:#1d4ed8;
+  font-size:15px;
+  font-weight:bold;
+}
+.question-timer strong{font-size:24px;font-variant-numeric:tabular-nums}
+.question-timer.warning{background:#fee2e2;color:#b91c1c}
 .question-top{
   display:flex;
   justify-content:space-between;
@@ -399,13 +434,21 @@ footer{
 <body>
 
 <header>
-  <h1>🏁 BALAP ROBOT CERDAS 🤖</h1>
-  <p>Kuis bergiliran untuk 2–4 pemain. Soal dan kunci jawaban terhubung otomatis ke Google Spreadsheet.</p>
+  <h1>🤖 ROKER (ROBOT KUIS CERDAS) 🏁</h1>
+  <p>Kuis bergiliran untuk 2–6 pemain. Asah pengetahuan, kumpulkan poin, dan jadilah juara arena!</p>
 </header>
 
+<div class="usage-guide">
+  <strong>📘 Cara Ganti Soal:</strong>
+  <p>1. Atur Google Sheet Anda agar dapat diakses "Siapa saja yang memiliki link".</p>
+  <p>2. Salin link Google Sheet Anda.</p>
+  <p>3. Tempelkan link URL Google Sheet Anda di kolom link di bawah ini.</p>
+</div>
+
 <div class="toolbar">
+  <input id="spreadsheetUrl" type="url" aria-label="Link Google Sheet" placeholder="Masukkan link Google Sheet di sini">
   <button class="btn primary" id="loadSheetBtn">
-    🔄 Muat Ulang Soal Spreadsheet
+    🔄 Muat Ulang Soal Google Sheet
   </button>
   <button class="btn dark" id="fullscreenBtn">
     ⛶ Layar Penuh
@@ -413,7 +456,7 @@ footer{
 </div>
 
 <div id="status" class="status">
-  Menghubungkan ke Google Spreadsheet...
+  Masukkan link Google Sheet, lalu klik Muat Ulang Soal Google Sheet.
 </div>
 
 <main class="wrap">
@@ -430,28 +473,38 @@ footer{
       <option value="2">2 Pemain</option>
       <option value="3">3 Pemain</option>
       <option value="4" selected>4 Pemain</option>
+      <option value="5">5 Pemain</option>
+      <option value="6">6 Pemain</option>
     </select>
   </label>
 
   <div class="players">
     <label class="player-input" id="playerInput0">
       PEMAIN 1
-      <input id="name0" maxlength="30" value="Pemain 1">
+      <input id="name0" maxlength="30" placeholder="Masukkan nama pemain" autocomplete="off" required>
     </label>
 
     <label class="player-input" id="playerInput1">
       PEMAIN 2
-      <input id="name1" maxlength="30" value="Pemain 2">
+      <input id="name1" maxlength="30" placeholder="Masukkan nama pemain" autocomplete="off" required>
     </label>
 
     <label class="player-input" id="playerInput2">
       PEMAIN 3
-      <input id="name2" maxlength="30" value="Pemain 3">
+      <input id="name2" maxlength="30" placeholder="Masukkan nama pemain" autocomplete="off" required>
     </label>
 
     <label class="player-input" id="playerInput3">
       PEMAIN 4
-      <input id="name3" maxlength="30" value="Pemain 4">
+      <input id="name3" maxlength="30" placeholder="Masukkan nama pemain" autocomplete="off" required>
+    </label>
+    <label class="player-input hidden" id="playerInput4">
+      PEMAIN 5
+      <input id="name4" maxlength="30" placeholder="Masukkan nama pemain" autocomplete="off" required>
+    </label>
+    <label class="player-input hidden" id="playerInput5">
+      PEMAIN 6
+      <input id="name5" maxlength="30" placeholder="Masukkan nama pemain" autocomplete="off" required>
     </label>
   </div>
 
@@ -474,7 +527,7 @@ footer{
   </div>
 
   <div class="info-card">
-    <strong>20</strong>
+    <strong id="pointInfo">20</strong>
     <span>Poin jawaban benar</span>
   </div>
 
@@ -498,7 +551,11 @@ footer{
 
 <section id="gameArea" class="game hidden">
 
-  <div class="question-card">
+  <div class="question-card" id="questionCard">
+
+    <div class="question-timer" id="questionTimer" aria-live="off">
+      ⏱️ Waktu tersisa: <strong id="timerValue">25</strong> detik
+    </div>
 
     <div class="question-top">
       <span id="playerLabel">PEMAIN 1</span>
@@ -524,8 +581,7 @@ footer{
     <div id="scoreBoard"></div>
 
     <p class="muted" style="font-size:12px;line-height:1.5">
-      Setiap pemain menjawab 5 soal secara bergiliran. Setiap jawaban benar bernilai 20 poin (maksimal 100 poin).
-      Setelah semua pemain mendapat giliran, permainan kembali ke pemain pertama.
+      Pemain menjawab soal secara bergiliran. Nilai setiap jawaban benar menyesuaikan jumlah soal yang dipilih.
     </p>
   </aside>
 
@@ -572,16 +628,15 @@ footer{
 </main>
 
 <footer>
-  Balap Robot Cerdas • Kuis Bergiliran
+  ROKER (Robot Kuis Cerdas) • Kuis Bergiliran
 </footer>
 
 <script>
 "use strict";
 
-let QUESTIONS_PER_PLAYER = 5; // Maksimal 5 soal untuk setiap pemain.
-const POINTS_PER_CORRECT = 20;
-const STORAGE_KEY = "balapRobotCerdas_sessions_v2";
-const SPREADSHEET_ID = "1bY7SlJt5j_QS-tWPwGw7Tsztr6L8iVgz";
+let QUESTIONS_PER_PLAYER = 5;
+let POINTS_PER_CORRECT = 20;
+const STORAGE_KEY = "roker_sessions_v1";
 
 const FALLBACK_QUESTIONS = [
   {q:"Apa ibu kota Indonesia?",a:"Jakarta",w:["Bandung","Surabaya","Medan"]},
@@ -612,6 +667,8 @@ let currentPlayerIndex = 0;
 let gameActive = false;
 let answerLocked = false;
 let turnTimer = null;
+let countdownInterval = null;
+let remainingSeconds = 25;
 
 const $ = id => document.getElementById(id);
 
@@ -660,13 +717,19 @@ function saveHistory(data){
 
 function updatePlayerInputs(){
   const count = Number($("playerCount").value);
-
   $("playerInfo").textContent = count;
 
-  for(let i=0;i<4;i++){
+  for(let i=0;i<6;i++){
     const input = $("playerInput"+i);
     input.classList.toggle("hidden",i>=count);
   }
+}
+
+function updateQuestionSettings(){
+  QUESTIONS_PER_PLAYER = 5;
+  POINTS_PER_CORRECT = 20;
+  $("questionInfo").textContent = QUESTIONS_PER_PLAYER;
+  $("pointInfo").textContent = POINTS_PER_CORRECT;
 }
 
 function updateBankCount(){
@@ -676,9 +739,9 @@ function updateBankCount(){
 function renderLanes(){
   $("lanes").innerHTML = "";
 
-  const colors = ["blue","red","yellow","green"];
+  const colors = ["blue","red","yellow","green","blue","red"];
 
-  for(let i=0;i<4;i++){
+  for(let i=0;i<6;i++){
     const lane = document.createElement("div");
     lane.className = "lane";
 
@@ -710,11 +773,11 @@ function parseGvizResponse(raw){
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if(start < 0 || end < 0){
-    throw new Error("Format data spreadsheet tidak dikenali.");
+    throw new Error("Format data Google Sheet tidak dikenali.");
   }
   const data = JSON.parse(raw.slice(start, end + 1));
   if(!data.table || !Array.isArray(data.table.rows)){
-    throw new Error("Data pada tab spreadsheet tidak ditemukan.");
+    throw new Error("Data pada tab Google Sheet tidak ditemukan.");
   }
   return data.table.rows.map(row => (row.c || []).map(cellText));
 }
@@ -810,21 +873,38 @@ function normalizeQuestion(row, answerKey){
   };
 }
 
+function getSpreadsheetId(value){
+  const input = String(value || "").trim();
+  if(!input) throw new Error("Masukkan link Google Sheet terlebih dahulu.");
+  const match = input.match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const id = match ? match[1] : input;
+  if(!/^[a-zA-Z0-9-_]{20,}$/.test(id)){
+    throw new Error("Link atau ID Google Sheet tidak valid.");
+  }
+  return id;
+}
+
 async function loadQuestions(){
   if(gameActive){
     setStatus("Soal tidak dapat diganti ketika permainan berlangsung.","error");
     return;
   }
 
-  const sheetId = SPREADSHEET_ID;
+  let sheetId;
+  try{
+    sheetId = getSpreadsheetId($("spreadsheetUrl").value);
+  }catch(error){
+    setStatus(error.message,"error");
+    return;
+  }
 
   const btn = $("loadSheetBtn");
   btn.disabled = true;
   btn.textContent = "Memuat soal...";
-  setStatus("Sedang mengambil soal dan kunci jawaban dari Google Spreadsheet...");
+  setStatus("Sedang mengambil soal dan kunci jawaban dari Google Sheet...");
 
   try{
-    // Nama tab mengikuti spreadsheet pada gambar yang dikirim.
+    // Nama tab mengikuti Google Sheet pada gambar yang dikirim.
     const [questionRows, keyRows] = await Promise.all([
       fetchSheetRows(sheetId, "Soal Balap Robot"),
       fetchSheetRows(sheetId, "Kunci Jawaban")
@@ -869,28 +949,24 @@ async function loadQuestions(){
       );
     }
 
-    // Maksimal 5 soal per pemain, mengikuti jumlah soal pada spreadsheet.
-    // Setiap jawaban benar bernilai 20 poin (maksimal 100 poin).
-    QUESTIONS_PER_PLAYER = Math.min(5, loaded.length);
-
     questionBank = loaded;
     updateBankCount();
-    $("questionInfo").textContent = QUESTIONS_PER_PLAYER;
+    updateQuestionSettings();
 
     setStatus(
-      `Berhasil memuat ${loaded.length} soal dan kunci jawaban. Setiap pemain mendapat ${QUESTIONS_PER_PLAYER} soal.`,
+      `Berhasil memuat ${loaded.length} soal dan kunci jawaban dari Google Sheet.`,
       "success"
     );
 
   }catch(error){
     setStatus(
-      "Gagal memuat spreadsheet: " + error.message +
-      " Pastikan spreadsheet dibagikan dengan akses 'Siapa saja yang memiliki link' sebagai Viewer. Soal contoh tetap tersedia.",
+      "Gagal memuat Google Sheet: " + error.message +
+      " Pastikan Google Sheet dibagikan dengan akses 'Siapa saja yang memiliki link' sebagai Viewer. Soal contoh tetap tersedia.",
       "error"
     );
   }finally{
     btn.disabled = false;
-    btn.textContent = "🔄 Muat Ulang Soal Spreadsheet";
+    btn.textContent = "🔄 Muat Ulang Soal Google Sheet";
   }
 }
 
@@ -908,11 +984,17 @@ function startSession(){
   if(gameActive) return;
 
   const count = Number($("playerCount").value);
+  updateQuestionSettings();
 
   const names = [];
 
   for(let i=0;i<count;i++){
-    const name = $("name"+i).value.trim() || `Pemain ${i+1}`;
+    const name = $("name"+i).value.trim();
+    if(!name){
+      setStatus(`Nama Pemain ${i+1} wajib diisi sebelum memulai permainan.`,"error");
+      $("name"+i).focus();
+      return;
+    }
     names.push(name);
   }
 
@@ -924,7 +1006,7 @@ function startSession(){
   }
 
   if(questionBank.length<QUESTIONS_PER_PLAYER){
-    setStatus(`Minimal tersedia ${QUESTIONS_PER_PLAYER} soal untuk memulai permainan.`,"error");
+    setStatus(`Setiap pemain membutuhkan 5 soal valid. Google Sheet saat ini menyediakan ${questionBank.length} soal.`,"error");
     return;
   }
 
@@ -947,13 +1029,17 @@ function startSession(){
   $("startBtn").disabled = true;
   $("playerCount").disabled = true;
 
-  for(let i=0;i<4;i++){
+  for(let i=0;i<6;i++){
     $("name"+i).disabled = true;
   }
 
   updateAllLanes();
   updateScoreBoard();
   showQuestion();
+
+  requestAnimationFrame(()=>{
+    $("questionCard").scrollIntoView({behavior:"smooth",block:"start"});
+  });
 
   setStatus("Permainan dimulai! Selamat bermain.","success");
 }
@@ -1033,12 +1119,51 @@ function showQuestion(){
   });
 
   updateScoreBoard();
+  startQuestionCountdown();
 }
 
-function chooseAnswer(option,selectedButton){
+function startQuestionCountdown(){
+  if(countdownInterval){
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+
+  remainingSeconds = 25;
+  const timerBox = $("questionTimer");
+  $("timerValue").textContent = remainingSeconds;
+  timerBox.classList.remove("warning");
+
+  countdownInterval = setInterval(()=>{
+    if(!gameActive || answerLocked){
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+      return;
+    }
+
+    remainingSeconds--;
+    $("timerValue").textContent = remainingSeconds;
+
+    if(remainingSeconds <= 5){
+      timerBox.classList.add("warning");
+    }
+
+    if(remainingSeconds <= 0){
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+      chooseAnswer({correct:false},null,true);
+    }
+  },1000);
+}
+
+function chooseAnswer(option,selectedButton,timedOut=false){
   if(!gameActive || answerLocked) return;
 
   answerLocked = true;
+
+  if(countdownInterval){
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
 
   const p = players[currentPlayerIndex];
   const buttons = [...$("answerList").querySelectorAll("button")];
@@ -1049,7 +1174,7 @@ function chooseAnswer(option,selectedButton){
     p.score += POINTS_PER_CORRECT;
     p.correct++;
 
-    selectedButton.classList.add("correct");
+    if(selectedButton) selectedButton.classList.add("correct");
 
     $("feedback").textContent =
       `✅ BENAR! +${POINTS_PER_CORRECT} poin. Robot maju!`;
@@ -1057,7 +1182,7 @@ function chooseAnswer(option,selectedButton){
     $("feedback").className = "feedback good";
 
   }else{
-    selectedButton.classList.add("wrong");
+    if(selectedButton) selectedButton.classList.add("wrong");
 
     const correctButton = buttons.find(button=>{
       return button.textContent.endsWith(". "+p.currentQuestion.a);
@@ -1067,8 +1192,9 @@ function chooseAnswer(option,selectedButton){
       correctButton.classList.add("correct");
     }
 
-    $("feedback").textContent =
-      "❌ Belum tepat. Jawaban benar: "+p.currentQuestion.a;
+    $("feedback").textContent = timedOut
+      ? "⏰ Waktu habis! Jawaban benar: "+p.currentQuestion.a
+      : "❌ Belum tepat. Jawaban benar: "+p.currentQuestion.a;
 
     $("feedback").className = "feedback bad";
   }
@@ -1126,7 +1252,7 @@ function updateLane(i){
 }
 
 function updateAllLanes(){
-  for(let i=0;i<4;i++){
+  for(let i=0;i<6;i++){
     if(i<players.length){
       updateLane(i);
       $(`lanes`).children[i].classList.remove("hidden");
@@ -1160,6 +1286,11 @@ function endSession(){
   gameActive = false;
   answerLocked = true;
 
+  if(countdownInterval){
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+
   if(turnTimer){
     clearTimeout(turnTimer);
     turnTimer = null;
@@ -1182,7 +1313,7 @@ function endSession(){
   ranking.forEach((p,i)=>{
     const li = document.createElement("li");
 
-    const medal = ["🥇","🥈","🥉","4️⃣"][i];
+    const medal = ["🥇","🥈","🥉","4️⃣","5️⃣","6️⃣"][i] || `${i+1}.`;
 
     li.innerHTML = `
       <span>${medal} ${escapeHTML(p.name)}</span>
@@ -1213,7 +1344,7 @@ function endSession(){
   $("startBtn").disabled = false;
   $("playerCount").disabled = false;
 
-  for(let i=0;i<4;i++){
+  for(let i=0;i<6;i++){
     $("name"+i).disabled = false;
   }
 
@@ -1252,7 +1383,7 @@ function renderHistory(){
         <tbody>
           ${s.players.map(p=>`
             <tr>
-              <td>${["🥇","🥈","🥉","4️⃣"][p.rank-1]}</td>
+              <td>${["🥇","🥈","🥉","4️⃣","5️⃣","6️⃣"][p.rank-1] || p.rank}</td>
               <td>${escapeHTML(p.name)}</td>
               <td>${p.score}</td>
               <td>${p.correct}</td>
@@ -1309,7 +1440,7 @@ function exportCSV(){
   const a = document.createElement("a");
 
   a.href = url;
-  a.download = "riwayat-kuis-balap-robot.csv";
+  a.download = "riwayat-roker.csv";
   a.click();
 
   URL.revokeObjectURL(url);
@@ -1344,6 +1475,11 @@ async function toggleFullscreen(){
 function prepareNextSession(){
   if(gameActive) return;
 
+  if(countdownInterval){
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+
   if(turnTimer){
     clearTimeout(turnTimer);
     turnTimer = null;
@@ -1356,7 +1492,7 @@ function prepareNextSession(){
   $("startBtn").disabled = false;
   $("playerCount").disabled = false;
 
-  for(let i=0;i<4;i++){
+  for(let i=0;i<6;i++){
     $("name"+i).disabled = false;
   }
 
@@ -1366,6 +1502,8 @@ function prepareNextSession(){
 
   $("questionProgress").style.width = "0%";
   $("feedback").textContent = "";
+  $("timerValue").textContent = "25";
+  $("questionTimer").classList.remove("warning");
 
   updatePlayerInputs();
 
@@ -1387,11 +1525,11 @@ $("clearHistoryBtn").addEventListener("click",clearHistory);
 
 renderLanes();
 updatePlayerInputs();
+updateQuestionSettings();
 updateBankCount();
 renderHistory();
 
-// Otomatis mengambil soal dan kunci jawaban saat halaman dibuka.
-loadQuestions();
+// Soal dimuat setelah pengguna memasukkan link Google Sheet terbaru dan menekan tombol muat ulang.
 
 </script>
 </body>
