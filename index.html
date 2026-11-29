@@ -483,9 +483,10 @@ footer{
 
 <div class="usage-guide">
   <strong>📘 Cara Ganti Soal:</strong>
-  <p>1. Atur Google Sheet Anda agar dapat diakses "Siapa saja yang memiliki link".</p>
-  <p>2. Salin link Google Sheet Anda.</p>
-  <p>3. Tempelkan link URL Google Sheet Anda di kolom link di bawah ini.</p>
+  <p>1. Gunakan contoh template Google Sheet berikut sebagai acuan: <a href="https://l1nk.dev/7gso1qv" target="_blank" rel="noopener noreferrer">Klik di sini untuk membuka template Google Sheet</a>.</p>
+  <p>2. Salin template tersebut ke Google Drive Anda, lalu isi soal, pilihan jawaban, dan kunci jawaban sesuai format.</p>
+  <p>3. Atur Google Sheet agar dapat diakses "Siapa saja yang memiliki link".</p>
+  <p>4. Salin link Google Sheet Anda dan tempelkan pada kolom link di bawah ini.</p>
 </div>
 
 <div class="toolbar">
@@ -770,10 +771,16 @@ function updatePlayerInputs(){
 }
 
 function updateQuestionSettings(){
-  QUESTIONS_PER_PLAYER = 5;
-  POINTS_PER_CORRECT = 20;
+  QUESTIONS_PER_PLAYER = Math.max(1, questionBank.length);
+  // Setiap pemain memiliki total maksimal 100 poin.
+  // 5 soal = 20 poin, 10 soal = 10 poin, 20 soal = 5 poin.
+  POINTS_PER_CORRECT = 100 / QUESTIONS_PER_PLAYER;
   $("questionInfo").textContent = QUESTIONS_PER_PLAYER;
-  $("pointInfo").textContent = POINTS_PER_CORRECT;
+  $("pointInfo").textContent = formatPoints(POINTS_PER_CORRECT);
+}
+
+function formatPoints(value){
+  return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
 }
 
 function updateBankCount(){
@@ -945,51 +952,42 @@ async function loadQuestions(){
   const btn = $("loadSheetBtn");
   btn.disabled = true;
   btn.textContent = "Memuat soal...";
-  setStatus("Sedang mengambil soal dan kunci jawaban dari Google Sheet...");
+  setStatus("Sedang mengambil soal, pilihan jawaban, dan kunci jawaban dari tab Sheet1...");
 
   try{
-    // Nama tab mengikuti Google Sheet pada gambar yang dikirim.
-    const [questionRows, keyRows] = await Promise.all([
-      fetchSheetRows(sheetId, "Soal Balap Robot"),
-      fetchSheetRows(sheetId, "Kunci Jawaban")
-    ]);
-
-    const parsedKeys = readAnswerKeys(keyRows);
+    // Format satu tab: Sheet1, kolom A-E berisi soal/pilihan,
+    // kolom F berisi kunci jawaban (A, B, C, atau D).
+    const questionRows = await fetchSheetRows(sheetId, "Sheet1");
     const loaded = [];
-    let missingKeys = 0;
-    let questionNumber = 0;
+    let invalidRows = 0;
 
     questionRows.forEach(row => {
-      // Lewati baris kosong dan baris judul/header.
       if(!row || !row.some(value => String(value ?? "").trim())) return;
+
       const firstCell = String(row[0] ?? "").trim().toLocaleLowerCase("id");
-      const rowText = row.join(" ").toLocaleLowerCase("id");
-      if(firstCell === "soal" || rowText.includes("pilihan a") || rowText.includes("pilihan b")) return;
-      if(row.length < 5 || !row.slice(0,5).every(v => String(v ?? "").trim())) return;
+      if(firstCell === "soal") return; // Lewati baris judul.
 
-      questionNumber++;
-      let key = parsedKeys.keysByNumber[questionNumber];
-      if(!key) key = parsedKeys.sequentialKeys[questionNumber - 1];
+      const questionData = row.slice(0,5).map(value => String(value ?? "").trim());
+      const answerKey = extractAnswerKey(row[5] ?? "");
 
-      // Alternatif: jika kunci diletakkan langsung di kolom F pada tab soal.
-      if(!key && row[5]) key = extractAnswerKey(row[5]);
+      if(questionData.length < 5 ||
+         !questionData.every(value => value) ||
+         !answerKey){
+        invalidRows++;
+        return;
+      }
 
-      const normalized = normalizeQuestion(row, key);
+      const normalized = normalizeQuestion(questionData, answerKey);
       if(normalized){
         loaded.push(normalized);
       }else{
-        missingKeys++;
+        invalidRows++;
       }
     });
 
     if(loaded.length === 0){
-      if(missingKeys){
-        throw new Error(
-          "Soal ditemukan, tetapi kunci jawabannya kosong atau tidak cocok. Periksa tab 'Kunci Jawaban'."
-        );
-      }
       throw new Error(
-        "Belum ada soal valid. Pastikan tab 'Soal Balap Robot' berisi kolom A-E dan tab 'Kunci Jawaban' berisi nomor soal serta jawaban benar."
+        "Belum ada soal valid. Pastikan Sheet1 memiliki kolom A-E untuk soal dan pilihan jawaban, serta kolom F untuk kunci jawaban (A/B/C/D)."
       );
     }
 
@@ -998,7 +996,8 @@ async function loadQuestions(){
     updateQuestionSettings();
 
     setStatus(
-      `Berhasil memuat ${loaded.length} soal dan kunci jawaban dari Google Sheet.`,
+      `Berhasil memuat ${loaded.length} soal dari Sheet1.` +
+      (invalidRows ? ` ${invalidRows} baris kosong/tidak valid dilewati.` : ""),
       "success"
     );
 
@@ -1050,7 +1049,7 @@ function startSession(){
   }
 
   if(questionBank.length<QUESTIONS_PER_PLAYER){
-    setStatus(`Setiap pemain membutuhkan 5 soal valid. Google Sheet saat ini menyediakan ${questionBank.length} soal.`,"error");
+    setStatus(`Setiap pemain membutuhkan ${QUESTIONS_PER_PLAYER} soal valid. Saat ini tersedia ${questionBank.length} soal.`,"error");
     return;
   }
 
@@ -1253,7 +1252,7 @@ function chooseAnswer(option,selectedButton,timedOut=false){
     if(selectedButton) selectedButton.classList.add("correct");
 
     $("feedback").textContent =
-      `✅ BENAR! +${POINTS_PER_CORRECT} poin. Robot maju!`;
+      `✅ BENAR! +${formatPoints(POINTS_PER_CORRECT)} poin. Robot maju!`;
 
     $("feedback").className = "feedback good";
 
@@ -1352,7 +1351,7 @@ function updateScoreBoard(){
           </small>
         </span>
 
-        <strong>${p.score} poin</strong>
+        <strong>${formatPoints(p.score)} poin</strong>
       </div>
     `;
   }).join("");
@@ -1381,8 +1380,8 @@ function endSession(){
 
   $("winnerText").textContent =
     winners.length===1
-      ? `🎉 ${winners[0].name} menjadi juara dengan ${best} poin!`
-      : `🤝 Hasil seri: ${winners.map(p=>p.name).join(", ")} memperoleh ${best} poin.`;
+      ? `🎉 ${winners[0].name} menjadi juara dengan ${formatPoints(best)} poin!`
+      : `🤝 Hasil seri: ${winners.map(p=>p.name).join(", ")} memperoleh ${formatPoints(best)} poin.`;
 
   $("resultList").innerHTML = "";
 
@@ -1393,7 +1392,7 @@ function endSession(){
 
     li.innerHTML = `
       <span>${medal} ${escapeHTML(p.name)}</span>
-      <span>${p.score} poin (${p.correct} benar)</span>
+      <span>${formatPoints(p.score)} poin (${p.correct} benar)</span>
     `;
 
     $("resultList").appendChild(li);
