@@ -500,7 +500,7 @@ footer{
 </div>
 
 <div id="status" class="status">
-  Masukkan link Google Sheet, lalu klik Muat Ulang Soal Google Sheet.
+  Game pertama: 5 soal Idiom sudah tersedia. Anda bisa langsung mengisi nama pemain dan mulai bermain, atau memuat soal lain dari Google Sheet.
 </div>
 
 <main class="wrap">
@@ -684,26 +684,43 @@ let POINTS_PER_CORRECT = 20;
 const STORAGE_KEY = "roker_sessions_v1";
 
 const FALLBACK_QUESTIONS = [
-  {q:"Apa ibu kota Indonesia?",a:"Jakarta",w:["Bandung","Surabaya","Medan"]},
-  {q:"Berapa hasil 5 + 7?",a:"12",w:["10","13","14"]},
-  {q:"Planet tempat manusia tinggal adalah?",a:"Bumi",w:["Mars","Venus","Jupiter"]},
-  {q:"Hewan yang dikenal sebagai raja hutan adalah?",a:"Singa",w:["Kelinci","Kambing","Kucing"]},
-  {q:"Berapa jumlah hari dalam satu minggu?",a:"7 hari",w:["5 hari","10 hari","8 hari"]},
-  {q:"Warna bendera Indonesia adalah?",a:"Merah dan putih",w:["Biru dan putih","Hijau dan kuning","Merah dan biru"]},
-  {q:"Alat untuk menulis di papan tulis adalah?",a:"Spidol",w:["Sendok","Sisir","Piring"]},
-  {q:"Berapa hasil 10 × 3?",a:"30",w:["13","20","40"]},
-  {q:"Matahari terbit dari arah?",a:"Timur",w:["Barat","Utara","Selatan"]},
-  {q:"Hewan yang hidup di air dan bernapas dengan insang adalah?",a:"Ikan",w:["Kucing","Ayam","Kambing"]},
-  {q:"Berapa jumlah bulan dalam satu tahun?",a:"12 bulan",w:["10 bulan","14 bulan","11 bulan"]},
-  {q:"Alat untuk melihat benda yang sangat kecil adalah?",a:"Mikroskop",w:["Teleskop","Termometer","Kompas"]},
-  {q:"Apa nama satelit alami Bumi?",a:"Bulan",w:["Matahari","Mars","Venus"]},
-  {q:"Berapa hasil 20 - 8?",a:"12",w:["10","14","16"]},
-  {q:"Bahasa nasional Indonesia adalah?",a:"Bahasa Indonesia",w:["Bahasa Jepang","Bahasa Korea","Bahasa Inggris"]},
-  {q:"Organ tubuh yang digunakan untuk melihat adalah?",a:"Mata",w:["Telinga","Hidung","Mulut"]},
-  {q:"Air membeku menjadi?",a:"Es",w:["Uap","Pasir","Minyak"]},
-  {q:"Berapa hasil 4 × 4?",a:"16",w:["8","12","20"]},
-  {q:"Hewan yang menghasilkan madu adalah?",a:"Lebah",w:["Semut","Kupu-kupu","Nyamuk"]},
-  {q:"Alat untuk mengukur suhu adalah?",a:"Termometer",w:["Penggaris","Kompas","Timbangan"]}
+  {
+    q:"Idiom adalah ....",
+    a:"Gabungan kata yang membentuk makna baru yang berbeda dari makna kata-kata pembentuknya",
+    w:[
+      "Kalimat yang selalu berarti sama dengan arti sebenarnya katanya",
+      "Kata yang artinya berlawanan dengan kata lain",
+      "Nama suatu tempat di sekolah"
+    ]
+  },
+  {
+    q:"Ani selalu mendapat nilai bagus dan cepat memahami pelajaran. Bu guru memuji Ani. Idiom positif yang tepat untuk memuji Ani adalah ....",
+    a:"Otak encer",
+    w:["Kepala dingin","Ringan tangan","Rendah hati"]
+  },
+  {
+    q:"Saat diejek temannya, Dimas tetap tenang dan tidak marah. Idiom positif yang tepat untuk sikap Dimas adalah ....",
+    a:"Kepala dingin",
+    w:["Kutu buku","Banting tulang","Otak encer"]
+  },
+  {
+    q:"Perhatikan idiom “kutu buku”. Pernyataan yang tepat tentang makna asli dan makna kiasannya adalah ....",
+    a:"Makna asli: kutu yang berada di atas buku; makna kiasan: orang yang gemar membaca",
+    w:[
+      "Makna asli: orang yang gemar membaca; makna kiasan: kutu yang berada di atas buku",
+      "Makna asli dan makna kiasannya sama, yaitu orang yang gemar membaca",
+      "Makna asli: buku yang sobek; makna kiasan: orang yang pintar"
+    ]
+  },
+  {
+    q:"Dina berkata kepada Bimo, “Kamu memang lapang dada.” Bimo mengira dadanya dibilang luas seperti lapangan, lalu merasa diejek. Cara menyelesaikan salah paham yang paling tepat adalah ....",
+    a:"Dina menjelaskan dengan sopan bahwa lapang dada berarti sabar dan ikhlas, lalu mereka saling memaafkan",
+    w:[
+      "Bimo membalas dengan ejekan",
+      "Dina diam saja dan pergi",
+      "Bimo menjauhi Dina tanpa bicara"
+    ]
+  }
 ];
 
 let questionBank = [...FALLBACK_QUESTIONS];
