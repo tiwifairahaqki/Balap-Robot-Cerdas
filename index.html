@@ -24,6 +24,8 @@ body{
 }
 button,input,select{font:inherit}
 button{cursor:pointer}
+header .creator-credit{font-size:13px;font-weight:600;line-height:1.55;margin:5px 0 8px;opacity:.95}
+.footer-credit{margin-top:7px;font-size:12px;line-height:1.55;color:#cbd5e1}
 header{
   background:linear-gradient(120deg,#10234a,#1d4ed8);
   color:white;
@@ -44,8 +46,8 @@ header p{margin:0;color:#dbeafe;font-size:14px}
   line-height:1.5;
   font-size:12px;
 }
-.usage-guide strong{display:block;margin-bottom:5px;font-size:14px;color:#1d4ed8}
-.usage-guide p{margin:3px 0;color:#1e40af}
+.usage-guide strong{display:block;margin-bottom:5px;font-size:14px;font-weight:700;color:#1d4ed8}
+.usage-guide p{margin:3px 0;color:#1e40af;font-weight:600}
 .usage-guide small{display:block;margin-top:6px;color:#1d4ed8;font-size:11px}
 .toolbar{
   display:flex;
@@ -428,13 +430,54 @@ footer{
   .question-card{padding:15px}
   .answers{grid-template-columns:1fr}
 }
+
+.start-countdown-overlay{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(8,18,45,.88);
+  color:#fff;
+  text-align:center;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .2s ease,visibility .2s ease;
+}
+.start-countdown-overlay.show{opacity:1;visibility:visible}
+.start-countdown-content{display:flex;flex-direction:column;align-items:center;gap:12px}
+.start-countdown-caption{font-size:clamp(18px,3vw,28px);font-weight:700;letter-spacing:2px}
+.start-countdown-number{
+  font-size:clamp(100px,24vw,190px);
+  line-height:1;
+  font-weight:900;
+  color:#facc15;
+  text-shadow:0 8px 35px rgba(250,204,21,.35);
+  animation:countPop .75s ease both;
+}
+.start-countdown-number.go{font-size:clamp(54px,12vw,100px);color:#4ade80}
+@keyframes countPop{
+  0%{transform:scale(.35);opacity:0}
+  55%{transform:scale(1.18);opacity:1}
+  100%{transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.start-countdown-overlay{transition:none}.start-countdown-number{animation:none}}
+
 </style>
 </head>
 
 <body>
+<div id="startCountdownOverlay" class="start-countdown-overlay" aria-live="assertive" aria-hidden="true">
+  <div class="start-countdown-content">
+    <div class="start-countdown-caption">PERSIAPAN BALAP ROBOT</div>
+    <div id="startCountdownNumber" class="start-countdown-number">5</div>
+  </div>
+</div>
 
 <header>
   <h1>🤖 ROKER (ROBOT KUIS CERDAS) 🏁</h1>
+  <p class="creator-credit">Dibuat oleh : Tiwi Faira Haqki<br>Email : tiwifairahaqki@gmail.com</p>
   <p>Kuis bergiliran untuk 2–6 pemain. Asah pengetahuan, kumpulkan poin, dan jadilah juara arena!</p>
 </header>
 
@@ -628,7 +671,8 @@ footer{
 </main>
 
 <footer>
-  ROKER (Robot Kuis Cerdas) • Kuis Bergiliran
+  <div>ROKER (Robot Kuis Cerdas) • Kuis Bergiliran</div>
+  <div class="footer-credit">Dibuat oleh : Tiwi Faira Haqki<br>Email : tiwifairahaqki@gmail.com</div>
 </footer>
 
 <script>
@@ -1035,12 +1079,44 @@ function startSession(){
 
   updateAllLanes();
   updateScoreBoard();
+
+  setStatus("Bersiap! Permainan akan dimulai dalam hitungan mundur.","success");
+  runStartCountdown();
+} 
+
+async function runStartCountdown(){
+  const overlay = $("startCountdownOverlay");
+  const number = $("startCountdownNumber");
+  overlay.classList.add("show");
+  overlay.setAttribute("aria-hidden","false");
+
+  requestAnimationFrame(()=>{
+    // Mulai dari ringkasan agar statistik, arena robot, serta soal/jawaban
+    // berada dalam satu area pandang; riwayat tetap di bawah layar.
+    document.querySelector(".info").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  for(let value=5;value>=1;value--){
+    number.textContent = value;
+    number.className = "start-countdown-number";
+    // Memicu ulang animasi pada setiap angka.
+    void number.offsetWidth;
+    await new Promise(resolve=>setTimeout(resolve,800));
+  }
+
+  number.textContent = "Mulai!";
+  number.className = "start-countdown-number go";
+  void number.offsetWidth;
+  await new Promise(resolve=>setTimeout(resolve,850));
+
+  overlay.classList.remove("show");
+  overlay.setAttribute("aria-hidden","true");
   showQuestion();
 
   requestAnimationFrame(()=>{
-    $("questionCard").scrollIntoView({behavior:"smooth",block:"start"});
+    // Tampilkan statistik diikuti arena balapan dan kartu soal.
+    document.querySelector(".info").scrollIntoView({behavior:"smooth",block:"start"});
   });
-
   setStatus("Permainan dimulai! Selamat bermain.","success");
 }
 
